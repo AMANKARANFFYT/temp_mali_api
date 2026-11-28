@@ -10,8 +10,22 @@ import requests
 from flask import Flask, jsonify, request, Response
 from werkzeug.exceptions import HTTPException
 
-API_KEYS = set(os.environ.get("API_KEY", "aman643400").split(","))
-ADMIN_KEY = os.environ.get("ADMIN_KEY", "AMAN-ADMIN")
+BASE = os.path.dirname(os.path.abspath(__file__))
+
+
+DEFAULT_KEY = "aman643400"      # Vercel mein API_KEY env set karoge to wo isse upar rahegi
+
+
+def load_keys():
+    """Pehle env API_KEY (comma se kai keys), warna DEFAULT_KEY."""
+    env = os.environ.get("API_KEY", "").strip()
+    if env:
+        return {k.strip() for k in env.split(",") if k.strip()}, "env"
+    return {DEFAULT_KEY}, "default"
+
+
+API_KEYS, KEY_SRC = load_keys()
+ADMIN_KEY = os.environ.get("ADMIN_KEY", "").strip() or None   # set nahi to admin band
 MAX_COUNT, RATE = 5, 40
 PROV = {"mail.tm": "https://api.mail.tm", "mail.gw": "https://api.mail.gw"}
 usage, hits, _tok = Counter(), {}, {}
@@ -45,7 +59,7 @@ def _c(r):
 
 def auth():
     k = request.args.get("key") or request.headers.get("X-API-Key")
-    if k not in API_KEYS and k != ADMIN_KEY:
+    if k not in API_KEYS and not (ADMIN_KEY and k == ADMIN_KEY):
         raise Err("Invalid ya missing key", 401)
     ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "?").split(",")[0].strip()
     now = time.time()
@@ -153,6 +167,25 @@ def domains_of(p):
     return [x["domain"] for x in (jd(r).get("hydra:member") or [])] if r.status_code == 200 else []
 
 
+def drop_old():
+    """Optional: old_token ya old_mail+old_pass (+old_provider) wala purana email delete karo."""
+    p, t = request.args.get("old_provider", "mail.tm"), request.args.get("old_token")
+    om, op = request.args.get("old_mail"), request.args.get("old_pass")
+    if p not in PROV:
+        return False
+    hdr = lambda tok: {"Authorization": f"Bearer {tok}"}
+    try:
+        me = call("GET", "/me", p, headers=hdr(t)) if t else None
+        if (me is None or me.status_code == 401) and om and op:
+            t = token_for(om, op, p)
+            me = call("GET", "/me", p, headers=hdr(t))
+        if me is None or me.status_code != 200:
+            return False
+        return call("DELETE", f"/accounts/{jd(me)['id']}", p, headers=hdr(t)).status_code in (200, 204)
+    except Err:
+        return False
+
+
 @app.route("/api")
 def make():
     auth()
@@ -188,9 +221,14 @@ def make():
                 break
             except Err as e:
                 last = e
+            except (KeyError, TypeError, ValueError, AttributeError):
+                last = Err(f"{p} ka jawab alag format mein aaya", 502)
         else:
             raise last or Err("Email nahi ban paya (domain/provider check karo)", 502)
-    return jsonify(success=True, name=name, count=len(out), accounts=out)
+    res = dict(success=True, name=name, count=len(out), accounts=out)
+    if request.args.get("old_token") or request.args.get("old_mail"):
+        res["replaced"] = drop_old()      # naya ban gaya tabhi purana delete hota hai
+    return jsonify(res)
 
 
 @app.route("/domains")
@@ -275,14 +313,23 @@ def delete():
 
 @app.route("/stats")
 def stats():
-    if (request.args.get("key") or request.headers.get("X-API-Key")) != ADMIN_KEY:
+    if not ADMIN_KEY or (request.args.get("key") or request.headers.get("X-API-Key")) != ADMIN_KEY:
         raise Err("Admin key chahiye", 401)
     return jsonify(success=True, requests_per_key=dict(usage))
 
 
 @app.route("/health")
 def health():
-    return jsonify(success=True, providers=list(PROV))
+    return jsonify(success=True, providers=list(PROV), key_source=KEY_SRC)
+
+
+@app.route("/multi")
+def multi():
+    try:
+        with open(os.path.join(BASE, "multi.html"), encoding="utf-8") as f:
+            return Response(f.read(), mimetype="text/html")
+    except OSError:
+        raise Err("multi.html nahi mila", 404)
 
 
 @app.route("/")
@@ -295,6 +342,6 @@ def home():
 
 
 if __name__ == "__main__":
-    if "aman643400" in API_KEYS or ADMIN_KEY == "AMAN-ADMIN":
-        print("[!] Default key chal rahi hai - public deploy se pehle API_KEY / ADMIN_KEY env badlo")
+    print("=" * 44, "\n  AMAN TEMP MAIL API\n", "=" * 44)
+    print("  API KEY:", ", ".join(API_KEYS), f"  ({KEY_SRC})")
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 8081)))

@@ -1,98 +1,110 @@
-<!doctype html><html lang=hi><head><meta charset=utf-8>
-<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#070b16"><title>AMAN Temp Mail Premium</title>
+<!doctype html><html lang=en data-theme=dark><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#0f1626"><title>AMAN TEMP-MAIL</title>
 <style>
-:root{--bg:#070b16;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.1);--tx:#e8ecf5;--mu:#8b95ad;--a:#38bdf8;--b:#8b5cf6;--ok:#34d399;--er:#f87171}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,sans-serif;color:var(--tx);padding:calc(14px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom));
-background:radial-gradient(600px 400px at 85% -5%,rgba(139,92,246,.35),transparent),radial-gradient(500px 400px at -10% 20%,rgba(56,189,248,.25),transparent),var(--bg)}
-.w{max-width:560px;margin:auto}
-.hd{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.lg{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:22px;color:#06101f;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 6px 24px rgba(139,92,246,.45)}
-.hd h1{margin:0;font-size:20px;letter-spacing:.3px}.hd small{color:var(--mu)}
-.pr{margin-left:auto;font-size:11px;font-weight:800;letter-spacing:1.5px;padding:6px 10px;border-radius:99px;color:#fde68a;border:1px solid rgba(253,230,138,.4);background:rgba(253,230,138,.08)}
-.gl{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.st div{text-align:center;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.04)}
-.st b{display:block;font-size:20px;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;color:transparent}.st span{font-size:11px;color:var(--mu)}
-label{font-size:12px;color:var(--mu);display:block;margin:10px 0 4px}
-input{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--tx);font-size:16px;outline:0}input:focus{border-color:var(--a)}
-.rw{display:flex;gap:8px}.rw .n{width:96px}
-button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 14px;color:var(--tx);background:rgba(255,255,255,.08);cursor:pointer;transition:.15s}
-button:active{transform:scale(.96)}
-.pri{width:100%;margin-top:14px;padding:15px;font-size:16px;color:#06101f;background:linear-gradient(90deg,var(--a),var(--b));box-shadow:0 8px 28px rgba(56,189,248,.28)}
-.pri[disabled]{opacity:.6}.dg{color:var(--er)}
-.sec{margin:20px 4px 0;font-size:12px;letter-spacing:1.5px;color:var(--mu);font-weight:700}
-.em{animation:in .3s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}
-.top{display:flex;gap:12px;align-items:center}.av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,rgba(56,189,248,.25),rgba(139,92,246,.25));text-transform:uppercase}
-.ml{font-weight:700;word-break:break-all;cursor:pointer}.pw{font-size:12px;color:var(--mu);cursor:pointer;margin-top:2px}
-.ac{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.ac button{flex:1;min-width:70px;padding:10px 6px;font-size:13px}
-.otp{margin-top:12px;text-align:center;font-size:36px;font-weight:900;letter-spacing:8px;padding:14px;border-radius:16px;cursor:pointer;color:#fff;background:linear-gradient(135deg,rgba(56,189,248,.2),rgba(139,92,246,.25));border:1px solid var(--line);animation:pl 2s infinite}
-@keyframes pl{50%{box-shadow:0 0 26px rgba(139,92,246,.45)}}.otp small{display:block;font-size:11px;letter-spacing:1px;color:var(--mu);font-weight:600}
-.ms{margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.25);font-size:14px;word-break:break-word}.ms small{color:var(--mu)}.ms a{color:var(--a);display:block;margin-top:4px}
-.inf{margin-top:10px;font-size:13px;color:var(--mu)}.er{color:var(--er)}
-.emp{white-space:pre-line;text-align:center;color:var(--mu);padding:26px 10px}
-#t{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;padding:12px 18px;border-radius:99px;background:#111a30;border:1px solid var(--line);font-size:14px;font-weight:600;transition:.25s;pointer-events:none;z-index:9}
-#t.s{opacity:1;transform:translate(-50%,0)}
-.sel{width:100%;padding:13px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--tx);font-size:16px;margin-top:4px}.bd{font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 8px;border-radius:99px;background:rgba(139,92,246,.25);margin-left:6px}.tx{white-space:pre-wrap;margin-top:8px;font-size:13px;color:var(--mu);max-height:220px;overflow:auto}.ms{cursor:pointer}.ft{text-align:center;margin-top:24px;color:var(--mu);font-size:12px}
-</style></head><body><div class=w>
-<div class=hd><div class=lg>A</div><div><h1>AMAN Temp Mail</h1><small>by AMANKARANYTFF</small></div><div class=pr>PREMIUM</div></div>
-<div class="gl st"><div><b id=s1>0</b><span>Emails</span></div><div><b id=s2>0</b><span>OTP mile</span></div><div><b id=s3>Live</b><span>Status</span></div></div>
-<div class=gl><label>API KEY</label><input id=k type=password autocomplete=off>
-<div class=rw><div style="flex:1"><label>NAAM (optional)</label><input id=n placeholder="jaise aman" maxlength=12></div><div class=n><label>KITNE</label><input id=q type=number value=1 min=1 max=5></div></div>
-<label>DOMAIN</label><select id=d class=sel><option value="">Auto (best available)</option></select>
-<button class="pri" id=g onclick=gen()>&#10024; Generate Email</button></div>
-<div class=sec>MERE EMAILS <button onclick=exp() style="float:right;padding:6px 10px;font-size:12px">Export all</button></div><div id=l></div>
-<div class=ft>AMAN TEMP MAIL &bull; Premium Edition</div></div><div id=t></div>
+:root{--bg:#0f1626;--cd:#1b2438;--ln:#2a3550;--tx:#f1f5f9;--mu:#8b97ad;--bl:#2563eb;--rd:#ef4444;--ok:#34d399}
+[data-theme=light]{--bg:#eef2f9;--cd:#fff;--ln:#d7deeb;--tx:#0f172a;--mu:#64748b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,sans-serif;min-height:100vh}
+#sp{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;padding:30px;text-align:center}
+#sp h1{margin:0;font-size:30px;letter-spacing:.5px}#sp p{color:var(--mu);margin:10px 0 28px}
+.pb{width:min(300px,80%);height:8px;border-radius:9px;background:var(--cd);overflow:hidden}.pb i{display:block;height:100%;width:0;background:var(--bl);transition:width .1s}
+.hd{display:flex;align-items:center;justify-content:center;position:relative;padding:calc(18px + env(safe-area-inset-top)) 16px 16px;border-bottom:1px solid var(--ln)}
+.hd h2{margin:0;font-size:22px;letter-spacing:1px;background:linear-gradient(90deg,#14f1c0,#2563eb,#8b5cf6);-webkit-background-clip:text;color:transparent;text-shadow:0 0 18px rgba(37,99,235,.4)}
+.ib{position:absolute;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:var(--cd);color:var(--tx);font-size:19px}.ib.l{left:14px;right:auto}
+.w{max-width:520px;margin:auto;padding:16px}
+.cd{background:var(--cd);border:1px solid var(--ln);border-radius:20px;padding:16px;margin-top:14px}
+.rw{display:flex;gap:12px}.rw button{flex:1}
+.b{border:0;border-radius:16px;padding:16px;font:inherit;font-weight:700;color:#fff;font-size:16px;cursor:pointer;transition:.15s}.b:active{transform:scale(.97)}
+.b.bl{background:var(--bl);box-shadow:0 6px 20px rgba(37,99,235,.4)}.b.rd{background:var(--rd);box-shadow:0 6px 20px rgba(239,68,68,.35)}.b[disabled]{opacity:.55}
+.lb{font-size:12px;letter-spacing:1px;color:var(--mu);font-weight:700}
+.em{display:flex;align-items:center;gap:10px;margin-top:8px}.em code{flex:1;font-size:19px;word-break:break-all;font-family:ui-monospace,monospace}
+.cp{width:48px;height:48px;border-radius:14px;border:0;background:var(--ln);color:var(--tx);font-size:18px}
+.tm{display:flex;align-items:center;gap:14px}.ti{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(251,146,60,.15)}
+.tm b{font-size:28px;font-variant-numeric:tabular-nums;letter-spacing:2px}.tm .x{margin-left:auto;color:#3b82f6;font-weight:700;background:none;border:0;font-size:16px}
+.ih{display:flex;align-items:center;justify-content:space-between;margin:26px 4px 8px}.ih h3{margin:0;font-size:22px}
+.ms{display:flex;gap:14px;padding:14px;margin-top:10px;background:var(--cd);border:1px solid var(--ln);border-radius:18px;cursor:pointer;animation:in .3s}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;background:#1e3a8a;color:#bfdbfe;flex:none;text-transform:uppercase}
+.mb{flex:1;min-width:0}.mt{display:flex;justify-content:space-between;gap:8px}.mt b{font-size:17px}.mt span{color:var(--mu);font-size:13px;white-space:nowrap}
+.sj{font-weight:700;font-size:16px;margin-top:2px;word-break:break-word}.pv{color:var(--mu);font-size:14px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oc{display:inline-block;margin-top:8px;padding:6px 12px;border-radius:99px;background:rgba(52,211,153,.15);color:var(--ok);font-weight:800;letter-spacing:3px;font-size:15px}
+.em0{text-align:center;color:var(--mu);padding:46px 10px}.em0 .ic{font-size:56px;opacity:.6}.em0 h4{margin:10px 0 4px;font-size:20px}
+#ts{position:fixed;left:50%;bottom:calc(46px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:#e8eaee;color:#111;padding:14px 22px;border-radius:99px;font-weight:600;transition:.25s;pointer-events:none;z-index:70;max-width:90%;text-align:center}#ts.s{opacity:1;transform:translate(-50%,0)}
+.sh{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:flex;align-items:flex-end}
+.sc{background:var(--bg);width:100%;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-width:560px;margin:auto}
+.sc h3{margin:0 0 4px;word-break:break-word}.sc small{color:var(--mu)}
+.otp{margin:14px 0;text-align:center;font-size:40px;font-weight:900;letter-spacing:9px;padding:14px;border-radius:18px;background:rgba(52,211,153,.12);color:var(--ok);cursor:pointer}.otp small{display:block;font-size:11px;letter-spacing:1px}
+.bd{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.5;margin-top:10px}.lk{display:block;color:#3b82f6;margin-top:8px;word-break:break-all}
+input,select{width:100%;padding:14px;margin:6px 0 14px;border-radius:14px;border:1px solid var(--ln);background:var(--cd);color:var(--tx);font-size:16px}
+.ft{text-align:center;margin:30px 0 20px;font-size:12px;font-weight:800;letter-spacing:2px;color:#16a34a}
+</style></head><body>
+<div id=sp><h1>AMAN TEMP MAIL</h1><p>No Login, No Signup, Just Privacy.</p><div class=pb><i id=bar></i></div></div>
+<div class=hd><button class="ib l" id=gear aria-label=Settings>&#9881;</button><h2>AMAN TEMP-MAIL</h2><button class=ib id=th aria-label=Theme>&#9790;</button></div>
+<div class=w>
+<div class=rw style="margin-top:6px"><button class="b bl" id=chg>&#8635; Change Mail</button><button class="b rd" id=del>&#128465; Delete Mail</button></div>
+<div class=cd><div class=lb>YOUR TEMPORARY EMAIL</div><div class=em><code id=mt>...</code><button class=cp id=cpy aria-label=Copy>&#10064;</button></div></div>
+<div class="cd tm"><div class=ti>&#9201;</div><div><div class=lb style="font-weight:500;letter-spacing:0">Expires in</div><b id=tmr>10:00</b></div><button class=x id=ext>Extend</button></div>
+<div class=ih><h3>Inbox</h3><button class=ib style="position:static;background:none" id=rf aria-label=Refresh>&#8635;</button></div>
+<div id=ib></div><div class=ft>by AMANKARANYTFF</div></div>
+<div class=sh id=shm hidden><div class=sc><h3 id=ms1></h3><small id=ms2></small><div id=ms3></div><div class=bd id=ms4></div><div id=ms5></div><button class="b bl" style="width:100%;margin-top:18px" id=cl1>Close</button></div></div>
+<div class=sh id=shs hidden><div class=sc><h3>Settings</h3><small>Ye sirf aapke phone mein save hota hai</small><br><br>
+<label class=lb>API KEY</label><input id=key type=password autocomplete=off placeholder="Apni API key daalo">
+<label class=lb>DOMAIN</label><select id=dmn><option value="">Auto (best available)</option></select>
+<button class="b bl" style="width:100%" id=sv>Save</button></div></div>
+<div id=ts></div>
 <script>
-const $=i=>document.getElementById(i);let box=[],seen=new Set(),otps=+(localStorage.getItem('otps')||0),auto={};
-try{box=JSON.parse(localStorage.getItem('box')||'[]')}catch(e){}
-$('k').value=localStorage.getItem('k')||'';$('k').placeholder='Apni API key daalo';
-const save=()=>{localStorage.setItem('box',JSON.stringify(box));localStorage.setItem('otps',otps)};
-const key=()=>{const v=$('k').value.trim();if(!v)throw new Error('Pehle API key daalo');localStorage.setItem('k',v);return encodeURIComponent(v)};
-let tt;function toast(m){const t=$('t');t.textContent=m;t.className='s';clearTimeout(tt);tt=setTimeout(()=>t.className='',1800)}
-function cp(x,l){(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>toast('✓ '+l+' copy ho gaya')).catch(()=>toast('Copy nahi hua'))}
-async function api(p){const r=await fetch(p+'&key='+key());return r.json()}
-const q=(a)=>'mail='+encodeURIComponent(a.mail)+'&pass='+encodeURIComponent(a.pass)+(a.token?'&token='+encodeURIComponent(a.token):'')+'&provider='+(a.provider||'mail.tm');
+const $=i=>document.getElementById(i),L=localStorage,EXP=600000;
+let M=null,msgs=[],seen=new Set(),first=true,busy=false,tt;
+try{M=JSON.parse(L.getItem('m')||'null')}catch(e){}
+const enc=encodeURIComponent,save=()=>L.setItem('m',JSON.stringify(M));
+function toast(m){const t=$('ts');t.textContent=m;t.className='s';clearTimeout(tt);tt=setTimeout(()=>t.className='',2200)}
+function cp(x,l){(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>toast(l+' copy ho gaya')).catch(()=>toast('Copy nahi hua'))}
+const vib=()=>navigator.vibrate&&navigator.vibrate(200);
+function key(){const v=(L.getItem('k')||'').trim();if(!v){$('shs').hidden=false;throw new Error('Pehle API key daalo')}return enc(v)}
+async function api(p){const r=await fetch(p+(p.includes('?')?'&':'?')+'key='+key());return r.json()}
+const q=a=>'mail='+enc(a.mail)+'&pass='+enc(a.pass)+(a.token?'&token='+enc(a.token):'')+'&provider='+(a.provider||'mail.tm');
+function dm(){const v=$('dmn').value;if(!v)return'';const [p,d]=v.split('|');return '&provider='+p+'&domain='+enc(d)}
 function el(t,x,c){const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
-function btn(x,f,c){const b=el('button',x,c);b.onclick=f;return b}
-let seenM={};
-function dm(){const v=$('d').value;if(!v)return'';const [p,d]=v.split('|');return '&provider='+p+'&domain='+encodeURIComponent(d)}
-function exp(){if(!box.length)return toast('Koi email nahi');cp(box.map(a=>a.mail+' : '+a.pass).join('\n'),'Sab emails')}
-async function loadDomains(){if(!$('k').value.trim())return;try{const d=await api('/domains?x=1');if(!d.success)return;const s=$('d');
-Object.keys(d.domains).forEach(p=>{if(Array.isArray(d.domains[p]))d.domains[p].forEach(x=>{const o=el('option',x+'  ('+p+')');o.value=p+'|'+x;s.append(o)})})}catch(e){}}
-async function gen(){const b=$('g');b.disabled=true;b.textContent='Ban raha hai...';
-try{const d=await api('/api?name='+encodeURIComponent($('n').value)+'&count='+(+$('q').value||1)+dm());
-if(!d.success)toast(d.error);else{box=d.accounts.map(a=>({...a,t:Date.now()})).concat(box);save();render();toast('✓ '+d.count+' email ban gaya')}}
-catch(e){toast(e.message||'Connection error')}b.disabled=false;b.textContent='✨ Generate Email'}
-function render(){$('s1').textContent=box.length;$('s2').textContent=otps;const L=$('l');L.textContent='';
-if(!box.length){L.append(el('div','Abhi koi email nahi.\nUpar Generate dabao.','gl emp'));return}
-box.forEach((a,i)=>{const c=el('div',null,'gl em'),top=el('div',null,'top'),inf=el('div'),ml=el('div',a.mail,'ml'),pw=el('div','pass: '+a.pass+'  (tap = copy)','pw');
-ml.onclick=()=>cp(a.mail,'Email');pw.onclick=()=>cp(a.pass,'Password');inf.append(ml,pw);if(a.provider){const bd=el('span',a.provider,'bd');pw.append(bd)}top.append(el('div',a.mail[0],'av'),inf);
-const P=el('div');P.id='p'+i;const ac=el('div',null,'ac');
-ac.append(btn('📥 Inbox',()=>inbox(i)),btn('⏱ OTP',()=>wait(i)),btn('🔄 Auto',()=>tog(i)),btn('🗑',()=>del(i),'dg'));c.append(top,ac,P);L.append(c)})}
-function cnt(id){if(seen.has(id))return;seen.add(id);otps++;save();$('s2').textContent=otps}
-function otpBox(code){const o=el('div',code,'otp');o.append(el('small','TAP KARKE COPY'));o.onclick=()=>cp(code,'OTP');return o}
-async function inbox(i,quiet){const a=box[i],P=$('p'+i);if(!P)return;if(!quiet)P.textContent='Loading...';
-try{const d=await api('/inbox?'+q(a));P.textContent='';if(!d.success){P.append(el('div',d.error,'inf er'));return}
-if(!d.messages.length){P.append(el('div','Inbox abhi khali hai','inf'));return}
-let c=null;d.messages.forEach(m=>{if(!c&&m.code)c=m.code});if(c){P.append(otpBox(c));cnt(a.mail+c)}
-const S=seenM[a.mail]||(seenM[a.mail]=new Set()),fresh=d.messages.filter(m=>!S.has(m.id));d.messages.forEach(m=>S.add(m.id));
-if(quiet&&fresh.length){const f=fresh.find(m=>m.code);if(f){cp(f.code,'Naya OTP');navigator.vibrate&&navigator.vibrate(200)}else toast('Nayi mail aayi')}
-d.messages.forEach(m=>{const x=el('div',null,'ms');x.append(el('b',m.subject||'(no subject)'),el('br'),el('small',(m.from||'')+' - tap karke padho'));x.onclick=()=>readMsg(a,m,x);P.append(x)})}catch(e){P.textContent='';P.append(el('div','Error: '+e,'inf er'))}}
-async function readMsg(a,m,x){let det=x.det;if(det&&det.open){det.textContent='';det.open=false;return}
-if(!det){det=x.det=el('div');x.append(det)}det.open=true;det.textContent='Loading...';
-try{const d=await api('/read?id='+encodeURIComponent(m.id)+'&'+q(a));det.textContent='';if(!d.success){det.append(el('div',d.error,'inf er'));return}
-det.append(el('div',(d.text||'(khali)').slice(0,1500),'tx'));(d.links||[]).forEach(u=>{const l=el('a','🔗 '+u.slice(0,48));l.href=u;l.target='_blank';l.rel='noopener noreferrer';det.append(l)})}catch(e){det.textContent='';det.append(el('div',''+e,'inf er'))}}
-async function wait(i){const a=box[i],P=$('p'+i);let s=25;P.textContent='';const m=el('div','Mail ka intezaar... 25s','inf');P.append(m);
-const iv=setInterval(()=>{s--;m.textContent='Mail ka intezaar... '+Math.max(s,0)+'s'},1000);
-try{const d=await api('/wait?seconds=25&'+q(a));clearInterval(iv);P.textContent='';if(!d.success){P.append(el('div',d.error,'inf er'));return}
-if(!d.found){P.append(el('div','Abhi tak mail nahi aayi. Site par mail bhejo, phir dobara dabao.','inf'));return}
-if(d.code){P.append(otpBox(d.code));cnt(a.mail+d.code)}
-const x=el('div',null,'ms');x.append(el('b',d.subject||''),el('br'),el('small',d.from_||''));
-(d.links||[]).forEach(u=>{const l=el('a','🔗 '+u.slice(0,48));l.href=u;l.target='_blank';l.rel='noopener noreferrer';x.append(l)});P.append(x)}
-catch(e){clearInterval(iv);P.textContent='';P.append(el('div','Error: '+e,'inf er'))}}
-function tog(i){const a=box[i];if(auto[a.mail]){clearInterval(auto[a.mail]);delete auto[a.mail];toast('Auto refresh band');return}
-inbox(i);auto[a.mail]=setInterval(()=>inbox(box.indexOf(a),true),8000);toast('Auto refresh ON (8 sec)')}
-async function del(i){const a=box[i];if(!confirm(a.mail+' delete karna hai?'))return;
-try{await api('/delete?'+q(a))}catch(e){}clearInterval(auto[a.mail]);delete auto[a.mail];box.splice(i,1);save();render();toast('Delete ho gaya')}
-render();loadDomains();
+function setBusy(b){busy=b;$('chg').disabled=b;$('chg').textContent=b?'Ban raha hai...':'\u21BB Change Mail'}
+async function newMail(){if(busy)return;setBusy(true);
+ try{let u='/api?count=1'+dm();const o=M;if(o)u+='&old_provider='+(o.provider||'mail.tm')+(o.token?'&old_token='+enc(o.token):'')+'&old_mail='+enc(o.mail)+'&old_pass='+enc(o.pass);
+  const d=await api(u);if(!d.success)throw new Error(d.error);
+  M={...d.accounts[0],exp:Date.now()+EXP};seen=new Set();msgs=[];first=false;save();render();toast('New email generated!')}
+ catch(e){toast(e.message||'Error')}setBusy(false)}
+async function delMail(){const o=M;if(!o||!confirm('Email delete karna hai?'))return;
+ try{await api('/delete?'+q(o))}catch(e){}M=null;msgs=[];seen=new Set();save();render();toast('Email delete ho gaya')}
+function ago(t){const s=(Date.now()-new Date(t))/1000;return !(s>=0)||s<60?'Just now':s<3600?Math.floor(s/60)+'m ago':Math.floor(s/3600)+'h ago'}
+function renderInbox(){const B=$('ib');B.textContent='';
+ if(!M){const e=el('div',null,'em0');e.append(el('div','\u2709','ic'),el('h4','Koi email nahi'),el('div','Change Mail dabao'));B.append(e);return}
+ if(!msgs.length){const e=el('div',null,'em0');e.append(el('div','\uD83D\uDCE5','ic'),el('h4','Your inbox is empty'),el('div','Waiting for incoming emails...'));B.append(e);return}
+ msgs.forEach(m=>{const nm=(m.from||'?').split('@')[0],c=el('div',null,'ms'),b=el('div',null,'mb'),t=el('div',null,'mt');
+  t.append(el('b',nm),el('span',ago(m.time)));b.append(t,el('div',m.subject||'(no subject)','sj'),el('div',m.preview||'','pv'));
+  if(m.code){const o=el('span',m.code,'oc');o.onclick=ev=>{ev.stopPropagation();cp(m.code,'OTP')};b.append(o)}
+  c.append(el('div',nm[0]||'?','av'),b);c.onclick=()=>openMsg(m);B.append(c)})}
+function render(){$('mt').textContent=M?M.mail:'Email nahi hai';$('tmr').style.color='';tick();renderInbox()}
+function tick(){const t=$('tmr');if(!M){t.textContent='--:--';return}const r=Math.max(0,M.exp-Date.now()),s=Math.ceil(r/1000);
+ t.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');t.style.color=r<60000?'#ef4444':''}
+async function poll(manual){const o=M;if(!o||!L.getItem('k'))return;if(!manual&&document.hidden)return;
+ try{const d=await api('/inbox?'+q(o));if(M!==o)return;if(!d.success){if(manual)toast(d.error);return}
+  const fresh=d.messages.filter(m=>!seen.has(m.id));d.messages.forEach(m=>seen.add(m.id));msgs=d.messages;renderInbox();
+  if(fresh.length&&!first){toast('You have '+d.messages.length+' messages!');vib()}else if(manual&&!d.messages.length)toast('Inbox khali hai');first=false}
+ catch(e){if(manual)toast(e.message)}}
+async function openMsg(m){$('shm').hidden=false;$('ms1').textContent=m.subject||'(no subject)';$('ms2').textContent=(m.from||'')+' \u2022 '+ago(m.time);
+ ['ms3','ms5'].forEach(i=>$(i).textContent='');$('ms4').textContent='Loading...';
+ try{const d=await api('/read?id='+enc(m.id)+'&'+q(M));$('ms4').textContent='';if(!d.success){$('ms4').textContent=d.error;return}
+  if(d.code){const o=el('div',d.code,'otp');o.append(el('small','TAP KARKE COPY'));o.onclick=()=>cp(d.code,'OTP');$('ms3').append(o)}
+  $('ms4').textContent=(d.text||'(khali)').slice(0,3000);
+  (d.links||[]).forEach(u=>{const a=el('a','\uD83D\uDD17 '+u.slice(0,60),'lk');a.href=u;a.target='_blank';a.rel='noopener noreferrer';$('ms5').append(a)})}
+ catch(e){$('ms4').textContent=''+e}}
+async function loadDomains(){if(!L.getItem('k'))return;try{const d=await api('/domains?x=1');if(!d.success)return;const s=$('dmn');while(s.ch&&s.ch.length>1)s.ch.pop();if(s.options)while(s.options.length>1)s.remove(1);
+ Object.keys(d.domains).forEach(p=>{if(Array.isArray(d.domains[p]))d.domains[p].forEach(x=>{const o=el('option',x+'  ('+p+')');o.value=p+'|'+x;s.append(o)})})}catch(e){}}
+function theme(t){document.documentElement.dataset.theme=t;L.setItem('t',t);$('th').textContent=t==='dark'?'\u263E':'\u2600'}
+$('chg').onclick=newMail;$('del').onclick=delMail;$('rf').onclick=()=>poll(true);$('cpy').onclick=()=>M&&cp(M.mail,'Email');$('mt').onclick=()=>M&&cp(M.mail,'Email');
+$('ext').onclick=()=>{if(!M)return;M.exp=Date.now()+EXP;save();tick();toast('10 minute aur badh gaye')};
+$('cl1').onclick=()=>$('shm').hidden=true;$('gear').onclick=()=>{$('key').value=L.getItem('k')||'';$('shs').hidden=false};
+$('sv').onclick=()=>{L.setItem('k',$('key').value.trim());$('shs').hidden=true;loadDomains();toast('Saved');if(!M)newMail()};
+$('th').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+function boot(){theme(L.getItem('t')||'dark');render();let p=0;const iv=setInterval(()=>{p+=8;$('bar').style.width=Math.min(p,100)+'%';
+  if(p>=100){clearInterval(iv);$('sp').hidden=true;if(!L.getItem('k')){$('shs').hidden=false}else{loadDomains();M?poll():newMail()}}},70);
+ setInterval(()=>poll(),10000);setInterval(tick,1000)}
+boot();
 </script></body></html>

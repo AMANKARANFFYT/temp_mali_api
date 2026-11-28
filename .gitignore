@@ -1,0 +1,4 @@
+apikey.txt
+cookie.txt
+__pycache__/
+.env
