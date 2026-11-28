@@ -32,14 +32,15 @@ button:active{transform:scale(.96)}
 .emp{white-space:pre-line;text-align:center;color:var(--mu);padding:26px 10px}
 #t{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;padding:12px 18px;border-radius:99px;background:#111a30;border:1px solid var(--line);font-size:14px;font-weight:600;transition:.25s;pointer-events:none;z-index:9}
 #t.s{opacity:1;transform:translate(-50%,0)}
-.ft{text-align:center;margin-top:24px;color:var(--mu);font-size:12px}
+.sel{width:100%;padding:13px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--tx);font-size:16px;margin-top:4px}.bd{font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 8px;border-radius:99px;background:rgba(139,92,246,.25);margin-left:6px}.tx{white-space:pre-wrap;margin-top:8px;font-size:13px;color:var(--mu);max-height:220px;overflow:auto}.ms{cursor:pointer}.ft{text-align:center;margin-top:24px;color:var(--mu);font-size:12px}
 </style></head><body><div class=w>
 <div class=hd><div class=lg>A</div><div><h1>AMAN Temp Mail</h1><small>by AMANKARANYTFF</small></div><div class=pr>PREMIUM</div></div>
 <div class="gl st"><div><b id=s1>0</b><span>Emails</span></div><div><b id=s2>0</b><span>OTP mile</span></div><div><b id=s3>Live</b><span>Status</span></div></div>
 <div class=gl><label>API KEY</label><input id=k type=password autocomplete=off>
 <div class=rw><div style="flex:1"><label>NAAM (optional)</label><input id=n placeholder="jaise aman" maxlength=12></div><div class=n><label>KITNE</label><input id=q type=number value=1 min=1 max=5></div></div>
+<label>DOMAIN</label><select id=d class=sel><option value="">Auto (best available)</option></select>
 <button class="pri" id=g onclick=gen()>&#10024; Generate Email</button></div>
-<div class=sec>MERE EMAILS</div><div id=l></div>
+<div class=sec>MERE EMAILS <button onclick=exp() style="float:right;padding:6px 10px;font-size:12px">Export all</button></div><div id=l></div>
 <div class=ft>AMAN TEMP MAIL &bull; Premium Edition</div></div><div id=t></div>
 <script>
 const $=i=>document.getElementById(i);let box=[],seen=new Set(),otps=+(localStorage.getItem('otps')||0),auto={};
@@ -50,17 +51,22 @@ const key=()=>{const v=$('k').value.trim();if(!v)throw new Error('Pehle API key 
 let tt;function toast(m){const t=$('t');t.textContent=m;t.className='s';clearTimeout(tt);tt=setTimeout(()=>t.className='',1800)}
 function cp(x,l){(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>toast('✓ '+l+' copy ho gaya')).catch(()=>toast('Copy nahi hua'))}
 async function api(p){const r=await fetch(p+'&key='+key());return r.json()}
-const q=(a)=>'mail='+encodeURIComponent(a.mail)+'&pass='+encodeURIComponent(a.pass);
+const q=(a)=>'mail='+encodeURIComponent(a.mail)+'&pass='+encodeURIComponent(a.pass)+(a.token?'&token='+encodeURIComponent(a.token):'')+'&provider='+(a.provider||'mail.tm');
 function el(t,x,c){const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
 function btn(x,f,c){const b=el('button',x,c);b.onclick=f;return b}
+let seenM={};
+function dm(){const v=$('d').value;if(!v)return'';const [p,d]=v.split('|');return '&provider='+p+'&domain='+encodeURIComponent(d)}
+function exp(){if(!box.length)return toast('Koi email nahi');cp(box.map(a=>a.mail+' : '+a.pass).join('\n'),'Sab emails')}
+async function loadDomains(){if(!$('k').value.trim())return;try{const d=await api('/domains?x=1');if(!d.success)return;const s=$('d');
+Object.keys(d.domains).forEach(p=>{if(Array.isArray(d.domains[p]))d.domains[p].forEach(x=>{const o=el('option',x+'  ('+p+')');o.value=p+'|'+x;s.append(o)})})}catch(e){}}
 async function gen(){const b=$('g');b.disabled=true;b.textContent='Ban raha hai...';
-try{const d=await api('/api?name='+encodeURIComponent($('n').value)+'&count='+(+$('q').value||1));
+try{const d=await api('/api?name='+encodeURIComponent($('n').value)+'&count='+(+$('q').value||1)+dm());
 if(!d.success)toast(d.error);else{box=d.accounts.map(a=>({...a,t:Date.now()})).concat(box);save();render();toast('✓ '+d.count+' email ban gaya')}}
 catch(e){toast(e.message||'Connection error')}b.disabled=false;b.textContent='✨ Generate Email'}
 function render(){$('s1').textContent=box.length;$('s2').textContent=otps;const L=$('l');L.textContent='';
 if(!box.length){L.append(el('div','Abhi koi email nahi.\nUpar Generate dabao.','gl emp'));return}
 box.forEach((a,i)=>{const c=el('div',null,'gl em'),top=el('div',null,'top'),inf=el('div'),ml=el('div',a.mail,'ml'),pw=el('div','pass: '+a.pass+'  (tap = copy)','pw');
-ml.onclick=()=>cp(a.mail,'Email');pw.onclick=()=>cp(a.pass,'Password');inf.append(ml,pw);top.append(el('div',a.mail[0],'av'),inf);
+ml.onclick=()=>cp(a.mail,'Email');pw.onclick=()=>cp(a.pass,'Password');inf.append(ml,pw);if(a.provider){const bd=el('span',a.provider,'bd');pw.append(bd)}top.append(el('div',a.mail[0],'av'),inf);
 const P=el('div');P.id='p'+i;const ac=el('div',null,'ac');
 ac.append(btn('📥 Inbox',()=>inbox(i)),btn('⏱ OTP',()=>wait(i)),btn('🔄 Auto',()=>tog(i)),btn('🗑',()=>del(i),'dg'));c.append(top,ac,P);L.append(c)})}
 function cnt(id){if(seen.has(id))return;seen.add(id);otps++;save();$('s2').textContent=otps}
@@ -69,7 +75,13 @@ async function inbox(i,quiet){const a=box[i],P=$('p'+i);if(!P)return;if(!quiet)P
 try{const d=await api('/inbox?'+q(a));P.textContent='';if(!d.success){P.append(el('div',d.error,'inf er'));return}
 if(!d.messages.length){P.append(el('div','Inbox abhi khali hai','inf'));return}
 let c=null;d.messages.forEach(m=>{if(!c&&m.code)c=m.code});if(c){P.append(otpBox(c));cnt(a.mail+c)}
-d.messages.forEach(m=>{const x=el('div',null,'ms');x.append(el('b',m.subject||'(no subject)'),el('br'),el('small',m.from||''));P.append(x)})}catch(e){P.textContent='';P.append(el('div','Error: '+e,'inf er'))}}
+const S=seenM[a.mail]||(seenM[a.mail]=new Set()),fresh=d.messages.filter(m=>!S.has(m.id));d.messages.forEach(m=>S.add(m.id));
+if(quiet&&fresh.length){const f=fresh.find(m=>m.code);if(f){cp(f.code,'Naya OTP');navigator.vibrate&&navigator.vibrate(200)}else toast('Nayi mail aayi')}
+d.messages.forEach(m=>{const x=el('div',null,'ms');x.append(el('b',m.subject||'(no subject)'),el('br'),el('small',(m.from||'')+' - tap karke padho'));x.onclick=()=>readMsg(a,m,x);P.append(x)})}catch(e){P.textContent='';P.append(el('div','Error: '+e,'inf er'))}}
+async function readMsg(a,m,x){let det=x.det;if(det&&det.open){det.textContent='';det.open=false;return}
+if(!det){det=x.det=el('div');x.append(det)}det.open=true;det.textContent='Loading...';
+try{const d=await api('/read?id='+encodeURIComponent(m.id)+'&'+q(a));det.textContent='';if(!d.success){det.append(el('div',d.error,'inf er'));return}
+det.append(el('div',(d.text||'(khali)').slice(0,1500),'tx'));(d.links||[]).forEach(u=>{const l=el('a','🔗 '+u.slice(0,48));l.href=u;l.target='_blank';l.rel='noopener noreferrer';det.append(l)})}catch(e){det.textContent='';det.append(el('div',''+e,'inf er'))}}
 async function wait(i){const a=box[i],P=$('p'+i);let s=25;P.textContent='';const m=el('div','Mail ka intezaar... 25s','inf');P.append(m);
 const iv=setInterval(()=>{s--;m.textContent='Mail ka intezaar... '+Math.max(s,0)+'s'},1000);
 try{const d=await api('/wait?seconds=25&'+q(a));clearInterval(iv);P.textContent='';if(!d.success){P.append(el('div',d.error,'inf er'));return}
@@ -82,5 +94,5 @@ function tog(i){const a=box[i];if(auto[a.mail]){clearInterval(auto[a.mail]);dele
 inbox(i);auto[a.mail]=setInterval(()=>inbox(box.indexOf(a),true),8000);toast('Auto refresh ON (8 sec)')}
 async function del(i){const a=box[i];if(!confirm(a.mail+' delete karna hai?'))return;
 try{await api('/delete?'+q(a))}catch(e){}clearInterval(auto[a.mail]);delete auto[a.mail];box.splice(i,1);save();render();toast('Delete ho gaya')}
-render();
+render();loadDomains();
 </script></body></html>

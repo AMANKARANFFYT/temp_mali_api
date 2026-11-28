@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-# AMAN TEMP MAIL API  -  by AMANKARANYTFF   (mail.tm ke upar bana)
-#   /api?name=test&count=1&key=KEY    -> naye temp emails (email + password)
-#   /inbox?mail=EMAIL&pass=PASS&key=KEY -> inbox + OTP/code apne aap nikal kar
-#   /read?mail=..&pass=..&id=MSGID&key=KEY -> poora message
+# AMAN TEMP MAIL API - Advanced  |  by AMANKARANYTFF
+# Do providers (mail.tm + mail.gw): ek rate-limit de to doosra apne aap use hota hai.
+#  /api?name=&count=&provider=&domain=   naye emails (+token)
+#  /inbox  /read?id=  /wait?seconds=  /delete   (token= ya mail=&pass=, aur provider=)
+#  /domains  /stats  /health      auth: ?key= ya header X-API-Key
 import os, re, time, random, string
 from collections import Counter
 import requests
 from flask import Flask, jsonify, request, Response
+from werkzeug.exceptions import HTTPException
 
 API_KEYS = set(os.environ.get("API_KEY", "aman643400").split(","))
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "AMAN-ADMIN")
-usage = Counter()
-hits = {}
-RATE = 40  # ek IP se 1 minute mein max requests
-MAX_COUNT = 5
-BASE = "https://api.mail.tm"
+MAX_COUNT, RATE = 5, 40
+PROV = {"mail.tm": "https://api.mail.tm", "mail.gw": "https://api.mail.gw"}
+usage, hits, _tok = Counter(), {}, {}
 app = Flask(__name__)
 app.json.sort_keys = False
 
@@ -31,8 +31,9 @@ def _e(e):
 
 @app.errorhandler(Exception)
 def _x(e):
-    code = getattr(e, "code", 500)
-    return jsonify(success=False, error=str(getattr(e, "description", e))), (code if isinstance(code, int) else 500)
+    if isinstance(e, HTTPException):
+        return jsonify(success=False, error=e.description), e.code
+    return jsonify(success=False, error=f"Server error: {e}"), 500
 
 
 @app.after_request
@@ -67,7 +68,6 @@ def jd(r):
 
 
 def find_code(text):
-    """OTP dhundho: pehle 6 digit, phir 4-8 digit (saal jaise 2026 ko chhod kar)."""
     nums = re.findall(r"(?<!\d)\d{4,8}(?!\d)", text or "")
     for n in nums:
         if len(n) == 6:
@@ -78,29 +78,79 @@ def find_code(text):
     return None
 
 
-def call(method, path, **kw):
-    try:
-        r = requests.request(method, BASE + path, timeout=15, **kw)
-    except requests.RequestException as e:
-        raise Err(f"Mail service se connect nahi hua: {e}", 502)
-    if r.status_code == 429:
-        raise Err("Mail service rate limit - thodi der baad try karo", 429)
-    return r
-
-
-def token_for(mail, pw):
-    if not mail or not pw:
-        raise Err("mail aur pass dono do", 400)
-    r = call("POST", "/token", json={"address": mail, "password": pw})
-    if r.status_code in (400, 401, 404, 422):
-        raise Err("Mail ya password galat hai", 401)
-    if r.status_code != 200:
-        raise Err("Mail service abhi dikkat mein hai, baad mein try karo", 502)
-    return jd(r)["token"]
+def links_of(*parts):
+    txt = " ".join(" ".join(p) if isinstance(p, list) else (p or "") for p in parts)
+    out = []
+    for u in re.findall(r"https?://[^\s\"'<>)\]]+", txt):
+        if u not in out:
+            out.append(u)
+    return out[:5]
 
 
 def rnd(n):
     return "".join(random.choices(string.ascii_lowercase + string.digits, k=n))
+
+
+def call(method, path, prov="mail.tm", **kw):
+    for attempt in range(3):
+        try:
+            r = requests.request(method, PROV[prov] + path, timeout=15, **kw)
+        except requests.RequestException as e:
+            raise Err(f"{prov} se connect nahi hua: {e}", 502)
+        if r.status_code != 429 or attempt == 2:
+            break
+        time.sleep(1.2 * (attempt + 1))
+    if r.status_code == 429:
+        raise Err(f"{prov} rate limit (shared IP). 1-2 min ruko ya Termux par chalao", 429)
+    return r
+
+
+def prov_arg():
+    p = request.args.get("provider", "mail.tm")
+    if p not in PROV:
+        raise Err("provider: mail.tm ya mail.gw", 400)
+    return p
+
+
+def token_for(mail, pw, prov):
+    if not mail or not pw:
+        raise Err("mail aur pass dono do", 400)
+    ck = f"{prov}\n{mail}\n{pw}"            # password cache key mein, warna galat pass chal jata
+    c = _tok.get(ck)
+    if c and time.time() - c[1] < 3000:
+        return c[0]
+    r = call("POST", "/token", prov, json={"address": mail, "password": pw})
+    if r.status_code in (400, 401, 404, 422):
+        raise Err("Mail ya password galat hai", 401)
+    if r.status_code != 200:
+        raise Err(f"{prov} abhi dikkat mein hai, baad mein try karo", 502)
+    t = jd(r)["token"]
+    if len(_tok) > 500:
+        _tok.clear()
+    _tok[ck] = (t, time.time())
+    return t
+
+
+def need_creds():
+    if not request.args.get("token") and not (request.args.get("mail") and request.args.get("pass")):
+        raise Err("token ya (mail aur pass) do", 400)
+
+
+def mcall(method, path):
+    prov, t = prov_arg(), request.args.get("token")
+    if t:
+        r = call(method, path, prov, headers={"Authorization": f"Bearer {t}"})
+        if r.status_code != 401:
+            return r
+        if not (request.args.get("mail") and request.args.get("pass")):
+            raise Err("Token expire/galat hai, mail aur pass bhi bhejo", 401)
+    tok = token_for(request.args.get("mail"), request.args.get("pass"), prov)
+    return call(method, path, prov, headers={"Authorization": f"Bearer {tok}"})
+
+
+def domains_of(p):
+    r = call("GET", "/domains", p)
+    return [x["domain"] for x in (jd(r).get("hydra:member") or [])] if r.status_code == 200 else []
 
 
 @app.route("/api")
@@ -111,104 +161,99 @@ def make():
         count = max(1, min(int(request.args.get("count", 1)), MAX_COUNT))
     except ValueError:
         raise Err("count number hona chahiye", 400)
-    d = call("GET", "/domains")
-    doms = (jd(d).get("hydra:member") or []) if d.status_code == 200 else []
-    if not doms:
-        raise Err("Mail domain nahi mila, baad mein try karo", 502)
-    want = request.args.get("domain", "").lower()
-    if want:
-        doms = [x for x in doms if x["domain"] == want]
-        if not doms:
-            raise Err("Ye domain available nahi hai. /domains dekho", 400)
-    out = []
+    want_p, want_d = request.args.get("provider"), request.args.get("domain", "").lower()
+    if want_p and want_p not in PROV:
+        raise Err("provider: mail.tm ya mail.gw", 400)
+    order, dc, out = ([want_p] if want_p else list(PROV)), {}, []
     for _ in range(count):
-        for _try in range(3):
-            addr = f"{name}{rnd(5)}@{random.choice(doms)['domain']}"
-            pw = rnd(12)
-            r = call("POST", "/accounts", json={"address": addr, "password": pw})
-            if r.status_code == 201:
-                out.append({"mail": addr, "pass": pw})
+        last = None
+        for p in order:
+            try:
+                if p not in dc:
+                    dc[p] = domains_of(p)
+                doms = [d for d in dc[p] if not want_d or d == want_d]
+                if not doms:
+                    continue
+                for _try in range(3):
+                    addr, pw = f"{name}{rnd(5)}@{random.choice(doms)}", rnd(12)
+                    if call("POST", "/accounts", p, json={"address": addr, "password": pw}).status_code == 201:
+                        break
+                else:
+                    continue
+                acc = {"mail": addr, "pass": pw, "provider": p}
+                tr = call("POST", "/token", p, json={"address": addr, "password": pw})
+                if tr.status_code == 200:
+                    acc["token"] = jd(tr).get("token")
+                out.append(acc)
                 break
+            except Err as e:
+                last = e
         else:
-            raise Err("Email nahi ban paya, dobara try karo", 502)
+            raise last or Err("Email nahi ban paya (domain/provider check karo)", 502)
     return jsonify(success=True, name=name, count=len(out), accounts=out)
+
+
+@app.route("/domains")
+def domains():
+    auth()
+    res = {}
+    for p in PROV:
+        try:
+            res[p] = domains_of(p)
+        except Err as e:
+            res[p] = {"error": e.msg}
+    return jsonify(success=True, domains=res)
 
 
 @app.route("/inbox")
 def inbox():
     auth()
-    tok = token_for(request.args.get("mail"), request.args.get("pass"))
-    r = call("GET", "/messages", headers={"Authorization": f"Bearer {tok}"})
+    need_creds()
+    r = mcall("GET", "/messages")
     if r.status_code != 200:
         raise Err("Inbox nahi khula", 502)
     msgs = []
     for m in jd(r).get("hydra:member", []):
-        text = f"{m.get('subject','')} {m.get('intro','')}"
-        code = find_code(text)
         msgs.append({"id": m["id"], "from": (m.get("from") or {}).get("address"),
-                     "subject": m.get("subject"), "preview": m.get("intro"),
-                     "time": m.get("createdAt"), "code": code})
+                     "subject": m.get("subject"), "preview": m.get("intro"), "time": m.get("createdAt"),
+                     "code": find_code(f"{m.get('subject','')} {m.get('intro','')}")})
     return jsonify(success=True, count=len(msgs), messages=msgs)
 
 
 @app.route("/read")
 def read():
     auth()
-    tok = token_for(request.args.get("mail"), request.args.get("pass"))
+    need_creds()
     mid = re.sub(r"[^A-Za-z0-9]", "", request.args.get("id", ""))
     if not mid:
         raise Err("id do", 400)
-    r = call("GET", f"/messages/{mid}", headers={"Authorization": f"Bearer {tok}"})
+    r = mcall("GET", f"/messages/{mid}")
     if r.status_code != 200:
         raise Err("Message nahi mila", 404)
     m = jd(r)
-    return jsonify(success=True, from_=(m.get("from") or {}).get("address"),
-                   subject=m.get("subject"), text=m.get("text"), time=m.get("createdAt"))
-
-
-
-def bearer(tok):
-    return {"Authorization": f"Bearer {tok}"}
-
-
-def links_of(*parts):
-    txt = " ".join(" ".join(p) if isinstance(p, list) else (p or "") for p in parts)
-    seen = []
-    for u in re.findall(r"https?://[^\s\"'<>)\]]+", txt):
-        if u not in seen:
-            seen.append(u)
-    return seen[:5]
-
-
-@app.route("/domains")
-def domains():
-    auth()
-    d = call("GET", "/domains")
-    return jsonify(success=True, domains=[x["domain"] for x in (jd(d).get("hydra:member") or [])])
+    return jsonify(success=True, from_=(m.get("from") or {}).get("address"), subject=m.get("subject"),
+                   text=m.get("text"), code=find_code(f"{m.get('subject','')} {m.get('text','')}"),
+                   links=links_of(m.get("text"), m.get("html")), time=m.get("createdAt"))
 
 
 @app.route("/wait")
 def wait():
-    """Naya mail aane tak intezaar, phir code + links de deta hai."""
     auth()
-    tok = token_for(request.args.get("mail"), request.args.get("pass"))
+    need_creds()
     try:
         secs = max(1, min(int(request.args.get("seconds", 25)), 55))
     except ValueError:
         raise Err("seconds number hona chahiye", 400)
     end = time.time() + secs
     while True:
-        r = call("GET", "/messages", headers=bearer(tok))
+        r = mcall("GET", "/messages")
         mem = jd(r).get("hydra:member", []) if r.status_code == 200 else []
         if mem:
             m = mem[0]
-            dr = call("GET", f"/messages/{m['id']}", headers=bearer(tok))
+            dr = mcall("GET", f"/messages/{m['id']}")
             d = jd(dr) if dr.status_code == 200 else {}
-            body = f"{d.get('subject','')} {d.get('text','')}"
-            code = find_code(body)
-            return jsonify(success=True, found=True, id=m["id"],
-                           from_=(m.get("from") or {}).get("address"),
-                           subject=d.get("subject"), code=code,
+            return jsonify(success=True, found=True, id=m["id"], from_=(m.get("from") or {}).get("address"),
+                           subject=d.get("subject"), code=find_code(f"{d.get('subject','')} {d.get('text','')}"),
                            links=links_of(d.get("text"), d.get("html")))
         if time.time() + 3 > end:
             return jsonify(success=True, found=False, waited=secs)
@@ -218,14 +263,14 @@ def wait():
 @app.route("/delete")
 def delete():
     auth()
-    tok = token_for(request.args.get("mail"), request.args.get("pass"))
-    me = call("GET", "/me", headers=bearer(tok))
+    need_creds()
+    me = mcall("GET", "/me")
     if me.status_code != 200:
         raise Err("Account nahi mila", 404)
-    r = call("DELETE", f"/accounts/{jd(me)['id']}", headers=bearer(tok))
+    r = mcall("DELETE", f"/accounts/{jd(me)['id']}")
     if r.status_code not in (200, 204):
         raise Err("Delete nahi hua", 502)
-    return jsonify(success=True, deleted=request.args.get("mail"))
+    return jsonify(success=True, deleted=jd(me).get("address"))
 
 
 @app.route("/stats")
@@ -234,16 +279,19 @@ def stats():
         raise Err("Admin key chahiye", 401)
     return jsonify(success=True, requests_per_key=dict(usage))
 
+
+@app.route("/health")
+def health():
+    return jsonify(success=True, providers=list(PROV))
+
+
 @app.route("/")
 def home():
     try:
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html"), encoding="utf-8") as f:
             return Response(f.read(), mimetype="text/html")
     except OSError:
-        pass
-    return jsonify(name="AMAN TEMP MAIL API", by="AMANKARANYTFF",
-                   endpoints=["/api?name=&count=", "/inbox?mail=&pass=", "/read", "/wait", "/delete", "/domains", "/stats"],
-                   auth="?key=")
+        return jsonify(name="AMAN TEMP MAIL API", by="AMANKARANYTFF")
 
 
 if __name__ == "__main__":
